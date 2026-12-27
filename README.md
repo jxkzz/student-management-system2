@@ -2,6 +2,8 @@
 
 **[Open the website](https://jxkzz.github.io/student-management-system2/)**
 
+![The sign-in page, with a flower for each role](pictures/sign-in.png)
+
 ![The home page, where every student is a flower](pictures/home.png)
 
 Designed and built by [jxkzz](https://github.com/jxkzz). It began as a second-semester Object-Oriented Programming project at Istanbul Gelişim University. This second version was built with the help of Claude, an AI coding assistant.
