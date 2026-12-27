@@ -104,9 +104,21 @@ dialog { width: min(620px, calc(100vw - 24px)); max-height: calc(100dvh - 24px);
 
 /* who is signed in, and the sign-in page */
 #me { display: flex; gap: 9px; align-items: center; min-height: 44px; padding: 3px 14px; border-radius: 22px; background: var(--panel); text-decoration: none; line-height: 1.2; } #me:hover { background: var(--petal); } #me b, #me small { display: block; white-space: nowrap; } #me small { font-size: 13px; } #me .icon { color: var(--soft); } .top .out-btn { background: var(--panel); }
-#gate { display: none; } .signed-out .side, .signed-out .main, .signed-out .shade { display: none; } .signed-out #gate { display: grid; grid-template-columns: 1.1fr 1fr; min-height: 100dvh; }
-.gate-art { display: flex; flex-direction: column; padding: clamp(24px, 5vw, 70px) clamp(20px, 5vw, 70px) 0; background: linear-gradient(#390818, #6d1534); color: #fff; overflow: hidden; } .gate-art h1 { font-size: clamp(38px, 5.4vw, 72px); } .gate-art p { color: #f3c6d1; font-size: 19px; max-width: 34ch; margin: 14px 0 24px; } .gate-art .bouquet { margin-top: auto; width: 100%; max-height: 52vh; }
-.gate-form { align-self: center; width: 100%; max-width: 520px; margin-inline: auto; padding: 32px clamp(20px, 4vw, 48px); } .gate-form h2 { margin-bottom: 14px; } .gate-form form { margin-bottom: 34px; } .gate-form .row { margin-bottom: 12px; } .gate-form .picker { margin-top: 26px; }
+#gate { display: none; } .signed-out .side, .signed-out .main, .signed-out .shade { display: none; }
+.signed-out #gate { position: relative; display: grid; grid-template-columns: 1.25fr minmax(400px, 1fr); min-height: 100dvh; background: linear-gradient(#390818, #7a1a3c); color: #fff; overflow: hidden; isolation: isolate; }
+#gate::after { content: ''; position: absolute; z-index: -1; inset-inline: -10%; bottom: -70px; height: 130px; border-radius: 50% 50% 0 0; background: #2a0511; }
+.gate-art { display: flex; flex-direction: column; padding: clamp(28px, 5vw, 72px) clamp(20px, 4vw, 64px) 30px; } .gate-art h1 { font-size: clamp(46px, 7vw, 104px); line-height: 1; overflow-wrap: anywhere; } .gate-art p { color: #f3c6d1; font-size: 19px; max-width: 36ch; margin: 18px 0 20px; }
+.gate-garden { display: block; width: 100%; flex: 1 1 0; min-height: 260px; max-height: 60vh; margin-top: auto; overflow: visible; }
+.gate-garden .stem { fill: none; stroke: #7fb08a; stroke-width: 4; } .gate-garden .leaf { fill: #7fb08a; } .far path { fill: none; stroke: #8f2c50; stroke-width: 3; } .far circle { fill: #8f2c50; }
+.gate-side { display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 24px clamp(16px, 3vw, 48px); padding-inline-start: 0; }
+.gate-card { width: 100%; max-width: 500px; margin-inline: auto; padding: clamp(20px, 2.4vw, 34px); border-radius: 28px; background: var(--panel); color: var(--ink); box-shadow: 0 24px 60px #1d070f66; } .gate-card .field input { border-color: color-mix(in srgb, var(--soft) 60%, transparent); } .gate-card h2 { font-size: 32px; margin-bottom: 16px; } .gate-card .btn { width: 100%; min-height: 48px; } .gate-card h3 { font: 600 16px var(--body); margin: 24px 0 10px; } .gate-card .error { min-height: 0; margin: 14px 0; }
+.gate-langs { display: flex; gap: 4px; width: 100%; max-width: 500px; margin-inline: auto; justify-content: flex-end; } .gate-langs button { min-height: 44px; padding: 4px 14px; border: 0; border-radius: 22px; background: none; color: #f3c6d1; font-weight: 600; } .gate-langs button:hover { color: #fff; } .gate-langs [aria-pressed=true] { background: #2a0511; color: #fff; }
+.gate-roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; } .gate-roles button { display: grid; justify-items: center; gap: 4px; padding: 10px 4px; border: 1px solid var(--line); border-radius: 16px; background: none; font-size: 15px; font-weight: 600; transition: background .2s, border-color .2s; } .gate-roles button:hover { background: var(--ground); border-color: var(--petal); } .gate-roles svg { transition: transform .4s; } .gate-roles button:hover svg { transform: rotate(40deg); }
+#gate :focus-visible { outline-color: var(--accent); } .gate-langs :focus-visible { outline-color: var(--butter) !important; }
+/* the garden grows once, then moves a little in the wind */
+.sway { transform-box: view-box; animation: sway 7s ease-in-out calc(var(--i) * -1.3s) infinite alternate; } .lift { transition: transform .45s cubic-bezier(.2, .8, .3, 1); } .picked .lift { transform: scale(1.3) rotate(18deg); }
+.grow .stem { stroke-dasharray: 1; animation: stem 1s ease-out calc(var(--i) * .09s) backwards; } .grow .open { animation: open .7s cubic-bezier(.2, .8, .3, 1) calc(.6s + var(--i) * .09s) backwards; } .grow .leaf { animation: fade .5s calc(.7s + var(--i) * .09s) backwards; } .grow .gate-card { animation: rise .6s cubic-bezier(.2, .8, .3, 1) backwards; }
+@keyframes sway { from { transform: rotate(-.9deg); } to { transform: rotate(.9deg); } } @keyframes stem { from { stroke-dashoffset: 1; } } @keyframes open { from { transform: scale(0) rotate(-60deg); } } @keyframes fade { from { opacity: 0; } } @keyframes rise { from { transform: translateY(22px); opacity: 0; } }
 .bouquet { display: block; } .bouquet .stem { fill: none; stroke: #7fb08a; stroke-width: 3; } .bouquet .leaf { fill: #7fb08a; } .hero-art { margin: 10px 0 20px; border-bottom: 5px solid #2a0511; } .hero-art .bouquet { height: 170px; max-width: 100%; }
 .field input[type=file] { width: 100%; padding: 8px 0; }
 
@@ -120,13 +132,16 @@ dialog { width: min(620px, calc(100vw - 24px)); max-height: calc(100dvh - 24px);
   .main { margin-inline-start: 0; } .top .menu-btn { display: inline-grid; } .search { max-width: none; }
   #me { padding: 0; width: 44px; justify-content: center; } #me span, .top .out-btn { display: none; }
 }
+@media (max-width: 900px) {
+  .signed-out #gate { grid-template-columns: minmax(0, 1fr); align-content: start; } #gate::after { display: none; } .gate-art { padding-block: 14px 0; } .gate-art p { font-size: 17px; margin: 12px 0 16px; } .gate-garden { flex: none; height: 190px; min-height: 0; } .gate-side { display: contents; } .gate-langs { order: -1; max-width: none; justify-content: flex-start; padding: 14px 10px 0; } .gate-card { width: calc(100% - 32px); margin-bottom: 28px; }
+}
 @media (max-width: 600px) {
-  .signed-out #gate { grid-template-columns: 1fr; align-content: start; } .gate-art { padding-top: 28px; } .gate-art .bouquet { height: 130px; } .gate-form { align-self: start; }
   .stages { display: flex; } .stages button { flex: auto; padding: 4px 8px; font-size: 15px; }
   .stack thead { display: none; } .stack tr { display: block; padding: 12px 0; border-top: 1px solid var(--line); } .stack tr:first-child { border: 0; } .stack td { display: grid; grid-template-columns: 105px 1fr; gap: 10px; border: 0; padding: 4px 0; } .stack td::before { content: attr(data-l); font-size: 14px; color: var(--soft); } .stack td > * { grid-column: 2; } .stack .tag, .stack td > .btn { justify-self: start; } .stack td:first-child { display: block; } .stack td:first-child::before { display: none; } .stack .end { justify-content: flex-start; }
   .fields { grid-template-columns: 1fr; } .picker { width: 100%; } .profile { grid-template-columns: 1fr; } .figures { gap: 14px 28px; } .month { gap: 3px; } .month .day { min-height: 52px; padding: 5px; } .ev { height: 7px; padding: 0; font-size: 0; } .month i { font-size: 13px; padding: 0; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, .sway { transition: none !important; animation: none !important; } }
+@media (max-width: 360px) { .gate-roles { grid-template-columns: 1fr 1fr; } }
 @media print {
   :root, :root[data-theme] { color-scheme: light; --ground: #fff; --panel: #fff; --ink: #330a18; --soft: #774556; --line: #e3c3cb; --deep: #4a0e22; }
   .side, .top, .no-print, #toast, .icon-btn, .btn { display: none !important; } .main { margin: 0; padding: 0; }

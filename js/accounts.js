@@ -103,17 +103,38 @@ function demoAccount(role) {
   const list = school.accounts.all.filter(a => a.role === role && !a.hash), courses = school.homework.all.map(h => school.courses.find(h.courseId));
   return list.find(a => courses.some(c => role === 'teacher' ? c.teacherId === a.personId : role === 'student' && c.classId === school.students.find(a.personId).classId)) || list[0];
 }
+// Every role has a flower in the sign-in garden. Pointing at a role opens its flower.
+const roleColor = role => CLASS_COLORS[EVERYONE.indexOf(role)];
+let gateSeen = sessionStorage.getItem('sms.grown'); // the garden grows once, not again after a change of language
+sessionStorage.removeItem('sms.grown');
+function gateGarden() {
+  const back = [[18, 150], [128, 205], [214, 120], [322, 190], [398, 110], [512, 170], [604, 215]].map(([x, y], i) =>
+    `<g class="sway" style="--i:${i + 2};transform-origin:${x}px 400px"><path d="M${x} 400Q${x + (i % 2 ? 12 : -12)} ${(400 + y) / 2} ${x} ${y}"/><circle cx="${x}" cy="${y}" r="13"/></g>`).join('');
+  const front = EVERYONE.map((role, i) => {
+    const x = 62 + i * 100, y = [128, 62, 176, 96, 208, 74][i], side = i % 2 ? 1 : -1, middle = (400 + y) / 2;
+    return `<g class="sway" data-role="${role}" style="--i:${i};transform-origin:${x}px 400px"><path class="stem" pathLength="1" d="M${x} 400Q${x + side * 16} ${middle} ${x} ${y}"/>
+      <path class="leaf" d="M${x + side * 8} ${middle + 20}q${side * 24} -24 ${side * 40} -5q${side * -14} 16 ${side * -40} 5z"/>
+      <g transform="translate(${x} ${y})"><g class="open"><g class="lift">${flower([7, 2, 5, 3, 4, 6][i], roleColor(role), 46)}</g></g></g></g>`;
+  }).join('');
+  return `<svg class="gate-garden" viewBox="0 0 624 400" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g class="far">${back}</g>${front}</svg>`;
+}
 function gatePage() {
-  const demo = EVERYONE.map(demoAccount).filter(Boolean);
-  return `<section class="gate-art"><h1>${esc(school.settings.schoolName)}</h1><p>One place for the whole school. Everyone signs in and sees their own part.</p>${bouquet([5, 2, 7, 3, 6])}</section>
-  <section class="gate-form"><h2>Sign in</h2>
+  const demo = EVERYONE.map(demoAccount).filter(Boolean), grow = gateSeen ? '' : ' grow';
+  gateSeen = true;
+  return `<section class="gate-art${grow}"><h1>${esc(school.settings.schoolName)}</h1><p>One place for the whole school. Everyone signs in and sees their own part.</p>${gateGarden()}</section>
+  <section class="gate-side${grow}"><div class="gate-langs" role="group" aria-label="Language">${Object.entries(Lang.names).map(([id, name]) => `<button translate="no" lang="${id}" data-act="pickLanguage" data-language="${id}" aria-pressed="${id === Lang.now}">${name}</button>`).join('')}</div>
+    <div class="gate-card"><h2>Sign in</h2>
     <form id="sign-in"><div class="fields">${fieldsHTML([{ key: 'username', label: 'Username', required: true, auto: 'username' }, { key: 'password', label: 'Password', type: 'password', required: true, auto: 'current-password' }])}</div>
       <p class="error" role="alert"></p><button class="btn">Sign in</button></form>
-    ${demo.length ? `<h2>Just looking? Try it as</h2><div class="row">${demo.map(a => `<button class="btn quiet" data-act="tryAs" data-id="${a.id}">${ROLES[a.role]}</button>`).join('')}</div>
-      <p><small>${`This is a demo school with made-up people. A new account's password is ${FIRST_PASSWORD}.`}</small></p>` : ''}
-    ${languagePicker('gate-language')}</section>`;
+    ${demo.length ? `<h3>Just looking? Try it as</h3><div class="gate-roles">${demo.map(a => `<button data-act="tryAs" data-id="${a.id}" data-role="${a.role}"><svg width="30" height="30" viewBox="-20 -20 40 40" aria-hidden="true">${flower([7, 2, 5, 3, 4, 6][EVERYONE.indexOf(a.role)], roleColor(a.role), 18)}</svg><span>${ROLES[a.role]}</span></button>`).join('')}</div>
+      <p><small>${`This is a demo school with made-up people. A new account's password is ${FIRST_PASSWORD}.`}</small></p>` : ''}</div></section>`;
 }
 function readyGate() {
+  const point = e => {
+    const role = e.type === 'pointerout' || e.type === 'focusout' ? '' : e.target.closest('button')?.dataset.role;
+    $('#gate').querySelectorAll('.sway[data-role]').forEach(f => f.classList.toggle('picked', f.dataset.role === role));
+  };
+  for (const type of ['pointerover', 'pointerout', 'focusin', 'focusout']) $('.gate-roles')?.addEventListener(type, point);
   $('#sign-in').onsubmit = async e => {
     e.preventDefault();
     const form = e.target, name = form.username.value.trim().toLowerCase(), account = school.accounts.all.find(a => a.username === name);
@@ -128,4 +149,5 @@ Object.assign(Actions, {
   tryAs({ id }) { const a = school.accounts.find(+id); if (a && !a.hash) Me.signIn(a); },
   signOut: () => Me.signOut(),
   language: (_, el) => Lang.choose(el.value),
+  pickLanguage({ language }) { sessionStorage.setItem('sms.grown', 1); Lang.choose(language); },
 });
