@@ -79,16 +79,46 @@ class School {
     this.fees = list('fees', Fee);
     this.books = list('books', Book);
     this.notices = list('notices', Notice);
+    this.accounts = list('accounts', Account);
+    this.visits = list('visits', Visit);
+    this.tests = list('tests', PlannedTest);  // exams, quizzes and projects
+    this.health = data.health || {};          // health[studentId] = { blood, allergies, conditions }
     this.marks = data.marks || {};            // marks[assessmentId][studentId] = 0..100
     this.attendance = data.attendance || {};  // attendance[date][studentId] = 'P' | 'L' | 'A'
+    this.matchAccounts();
   }
 
   /* ---- saving ---- */
-  save() { localStorage.setItem(School.KEY, JSON.stringify(this)); }
+  save() { this.matchAccounts(); localStorage.setItem(School.KEY, JSON.stringify(this)); }
   static load() {
     const saved = localStorage.getItem(School.KEY);
     return saved ? new School(JSON.parse(saved)) : null;
   }
+
+  /* ---- accounts ---- */
+  static STAFF = [['principal', 'Amina Rahman'], ['accountant', 'Samir Haddad'], ['doctor', 'Leila Nasser'], ['librarian', 'Yusuf Karam']];
+  // Everyone in the school has exactly one account, and nobody who left keeps one.
+  matchAccounts() {
+    const has = role => this.accounts.all.some(a => a.role === role);
+    if (!has('principal')) for (const [role, name] of School.STAFF) {
+      if (!has(role)) this.accounts.add({ role, username: this.freeUsername(role), name: (role === 'principal' && this.settings.userName) || name });
+    }
+    for (const [role, people] of [['teacher', this.teachers], ['student', this.students]]) {
+      this.accounts.removeWhere(a => a.role === role && !people.find(a.personId));
+      const known = new Set(this.accounts.all.filter(a => a.role === role).map(a => a.personId));
+      for (const p of people.all) if (!known.has(p.id)) {
+        const plain = p.name.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g, '').trim().replace(/ +/g, '.');
+        this.accounts.add({ role, personId: p.id, username: this.freeUsername(role === 'student' ? String(p.id) : plain || `teacher${p.id}`) });
+      }
+    }
+  }
+  freeUsername(wanted) {
+    let name = wanted, n = 2;
+    while (this.accounts.all.some(a => a.username === name)) name = wanted + n++;
+    return name;
+  }
+  accountName(a) { return (a.role === 'student' ? this.students : a.role === 'teacher' ? this.teachers : null)?.find(a.personId)?.name || a.name; }
+  get staffAccounts() { return this.accounts.all.filter(a => a.role !== 'student' && a.role !== 'teacher'); }
 
   /* ---- people ---- */
   get current() { return this.students.all.filter(s => !s.graduated); }
@@ -156,6 +186,8 @@ class School {
   removeStudent(id) {
     this.students.remove(id);
     this.fees.removeWhere(f => f.studentId === id);
+    this.visits.removeWhere(v => v.studentId === id);
+    delete this.health[id];
     for (const group of [...Object.values(this.marks), ...Object.values(this.attendance)]) delete group[id];
     for (const b of this.books.all) b.loans = b.loans.filter(l => l.studentId !== id);
     for (const h of this.homework.all) h.handedIn = h.handedIn.filter(x => x !== id);
@@ -165,6 +197,7 @@ class School {
     this.courses.remove(id);
     this.lessons.removeWhere(l => l.courseId === id);
     this.homework.removeWhere(h => h.courseId === id);
+    this.tests.removeWhere(x => x.courseId === id);
   }
   removeTeacher(id) {
     this.teachers.remove(id);

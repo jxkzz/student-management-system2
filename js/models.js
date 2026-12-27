@@ -80,6 +80,16 @@ class ClassGroup extends Item {
 class Lesson extends Item {}
 class SchoolEvent extends Item {}
 class Notice extends Item {}
+class Visit extends Item {}
+// An exam, a quiz or a project, planned for one course.
+class PlannedTest extends Item {
+  constructor(data) { super({ time: '', room: '', details: '', ...data }); }
+}
+
+// One sign-in. Students and teachers are linked to their record by personId.
+class Account extends Item {
+  constructor(data) { super({ name: '', personId: null, hash: '', salt: '', ...data }); }
+}
 
 class Course extends Item {
   constructor(data) { super({ room: '', teacherId: null, assessments: [], ...data }); }

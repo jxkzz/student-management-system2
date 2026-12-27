@@ -87,19 +87,35 @@ function sampleSchool() {
     }));
   }
 
+  const health = Object.fromEntries(students.map((s, i) => [s.id, { blood: ['O+', 'A+', 'B+', 'A-', 'O-', 'AB+'][i % 6], allergies: { 3: 'Peanuts', 17: 'Milk', 31: 'Bee stings', 52: 'Pollen' }[i] || '', conditions: i === 17 || i === 40 ? 'Asthma, carries an inhaler' : '' }]));
+  const visits = [['Maryam', 'Headache', 'Rested for 20 minutes', -1], ['Bilal Shami', 'Scraped knee', 'Cleaned and covered', -2], ['Lulu Nasser', 'Stomach ache', 'Went home early', -4], ['Tariq Mansour', 'Eye test', 'All fine', -9]]
+    .map(([name, reason, care, n], i) => ({ id: i + 1, studentId: studentId(name), reason, care, date: day(n) }));
+
+  // Exams fall on school days in a row, one a day for each class. Kindergarten has none.
+  const schoolDays = [];
+  for (let n = 1; schoolDays.length < 25; n++) if (![0, 6].includes(addDays(today, n).getDay())) schoolDays.push(day(n));
+  const tests = classes.filter(c => c.stage !== 'Kindergarten').flatMap(c => {
+    const own = courses.filter(x => x.classId === c.id), plan = (kind, k, title, at, time, details = '') => ({ kind, courseId: own[k].id, title, date: schoolDays[at], time, room: own[k].room, details });
+    return [
+      plan('Quiz', c.id % 5, 'Short quiz', 1 + c.id % 3, '10:00', 'Bring a pencil.'), plan('Quiz', (c.id + 2) % 5, 'Chapter 3 quiz', 5 + c.id % 3, '09:00', 'Read chapter 3 again.'),
+      ...(c.stage === 'Primary' ? [] : [plan('Project', (c.id + 1) % 5, 'Group project', 6 + c.id % 4, '', 'Work in groups of two or three.'), plan('Project', (c.id + 3) % 5, 'Final project', 11 + c.id % 3, '', 'Hand in your work and a short summary.')]),
+      ...own.map((_, k) => plan('Exam', (k + c.id) % 5, 'Term exam', 15 + k, k % 2 ? '11:00' : '09:00')),
+    ];
+  }).map((x, i) => ({ id: i + 1, ...x }));
+
   return {
-    students, teachers, classes, courses, lessons, marks, attendance,
-    homework: [['Grade 10', 'Mathematics', 'Quadratic equations, page 42', 3], ['Grade 10', 'Computer Science', 'Bubble sort worksheet', 5],
-      ['Grade 3', 'Reading', 'Read chapter 4 together', 2], ['Grade 7', 'History', 'Poster about an old city', 7], ['Grade 11', 'English', 'Essay on a book you love', 8], ['Grade 12', 'Biology', 'Lab report', -2]]
-      .map(([cls, course, title, due], i) => ({ id: i + 1, courseId: courseId(cls, course), title, due: day(due), handedIn: i === 5 ? ['Jana Khoury', 'Reem Shadid', 'Faris Qasim'].map(studentId) : [] })),
-    events: [['Grade 10 mathematics exam', 'Exam', 6], ['Kindergarten picnic', 'Event', 9], ['Parents evening', 'Meeting', 10], ['Science fair', 'Event', 17]]
+    health, visits, tests, students, teachers, classes, courses, lessons, marks, attendance,
+    homework: [['Grade 10', 'Mathematics', 'Quadratic equations, page 42', 3, 'Solve questions 1 to 8. Show every step.'], ['Grade 10', 'Computer Science', 'Bubble sort worksheet', 5, 'Sort 7, 3, 9, 1, 5 from highest to lowest. Write the list after every swap.'],
+      ['Grade 3', 'Reading', 'Read chapter 4 together', 2, 'Read with someone at home, then draw your favourite part.'], ['Grade 7', 'History', 'Poster about an old city', 7, 'Choose one old city. Show where it is, who lived there and why it mattered.'], ['Grade 11', 'English', 'Essay on a book you love', 8, 'Write about 300 words. Say what happens and why you would lend it to a friend.'], ['Grade 12', 'Biology', 'Lab report', -2, 'Write what you did, what you saw and what you learned.']]
+      .map(([cls, course, title, due, details], i) => ({ id: i + 1, courseId: courseId(cls, course), title, details, due: day(due), handedIn: i === 5 ? ['Jana Khoury', 'Reem Shadid', 'Faris Qasim'].map(studentId) : [] })),
+    events: [['Kindergarten picnic', 'Event', 9], ['Parents evening', 'Meeting', 10], ['Science fair', 'Event', 17]]
       .map(([title, type, n], i) => ({ id: i + 1, title, type, date: day(n) })),
     fees: students.map((s, i) => ({ id: i + 1, studentId: s.id, title: 'Term fee', amount: s.classId === 1 ? 400 : s.classId <= 6 ? 500 : 600, due: day(i % 7 === 1 ? -6 : 14) }))
       .map((f, i) => ({ ...f, payments: i % 3 === 0 ? [{ amount: f.amount, date: day(-20) }] : i % 3 === 1 ? [{ amount: 250, date: day(-12) }] : [] })),
     books: [['Head First Java', 'Kathy Sierra and Bert Bates', 3, 'Maryam', 4], ['Little Women', 'Louisa May Alcott', 4, 'Rita Sleiman', 9], ['The Prophet', 'Kahlil Gibran', 2], ['A Brief History of Time', 'Stephen Hawking', 1, 'Noor Aziz', -3],
       ['The Very Hungry Caterpillar', 'Eric Carle', 5, 'Mila Haddad', 6], ['Matilda', 'Roald Dahl', 3, 'Farah Zein', 11], ['The Little Prince', 'Antoine de Saint-Exupéry', 4]]
       .map(([title, author, copies, who, due], i) => ({ id: i + 1, title, author, copies, loans: who ? [{ studentId: studentId(who), due: day(due) }] : [] })),
-    notices: [{ id: 1, title: 'Welcome', text: 'These are sample records. Explore, then choose Start empty in Settings.', date: day(0), pinned: true },
+    notices: [{ id: 1, title: 'Welcome', text: 'This is a sample school. Look around and try things.', date: day(0), pinned: true },
       { id: 2, title: 'Science fair sign-up', text: 'Hand your project idea to your science teacher this week.', date: day(-1), pinned: false }],
   };
 }
@@ -122,6 +138,8 @@ function firstSchool() {
     }
     const ids = new Set(data.students.map(s => s.id));
     data.fees = data.fees.filter(f => f.studentId > 1004);
+    data.visits = data.visits.filter(v => v.studentId > 1004);
+    for (const id of [1001, 1002, 1003, 1004]) delete data.health[id];
     data.books.forEach(b => b.loans = b.loans.filter(l => ids.has(l.studentId)));
   }
   return new School(data);

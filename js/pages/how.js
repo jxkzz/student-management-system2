@@ -1,4 +1,6 @@
-/* The two algorithms from the original project, shown step by step on real students. */
+/* The two algorithms from the original project, shown step by step on the school's students. */
+// Other people's grades are private, so everyone but the principal and teachers sorts flowers instead.
+const DEMO_FLOWERS = ['Rose', 'Tulip', 'Lily', 'Daisy', 'Iris', 'Jasmine', 'Violet', 'Poppy'];
 const Demo = { list: [], steps: [], at: 0, timer: null, mode: 'sort', query: '' };
 
 function sortSteps(list) {
@@ -41,14 +43,14 @@ App.addPage({
     ${Demo.mode === 'search' ? `<label class="picker" for="demo-q"><span>Name or ID</span><input id="demo-q" value="${esc(Demo.query)}" data-input="demoQuery"></label>` : ''}
     <div class="scroll"><div id="demo"></div></div><p id="demo-text"></p>
     <div class="row"><button class="btn" id="demo-play" data-act="demoPlay">Play</button>${button('One step', 'demoStep', {}, 'quiet')}${button('Shuffle', 'demoShuffle', {}, 'quiet')}</div></section>
-    <section class="panel"><h2>The classes behind it</h2><dl class="facts wide"><div><dt>Person</dt><dd>Keeps the name and ID private and checks every change. This is encapsulation.</dd></div><div><dt>Student and Teacher</dt><dd>Extend Person, then add their own details. This is inheritance.</dd></div><div><dt>GraduatedStudent</dt><dd>Extends Student and adds a graduation year.</dd></div><div><dt>StudentManager</dt><dd>Holds the list of students and does the searching and sorting. This is association.</dd></div></dl></section>`,
+    <section class="panel"><h2>The classes behind it</h2><dl class="facts wide"><div><dt>Person</dt><dd>Keeps the name and ID private and checks every change. This is encapsulation.</dd></div><div><dt>Student and Teacher</dt><dd>Extend Person, then add their own details. This is inheritance.</dd></div><div><dt>GraduatedStudent</dt><dd>Extends Student and adds a graduation year.</dd></div><div><dt>StudentManager</dt><dd>Holds the list of students and does the searching and sorting. This is association.</dd></div><div><dt>Account</dt><dd>Links a username to a person and a role. The role decides which pages open.</dd></div></dl></section>`,
   ready() { this.actions.demoShuffle(); },
   leave() { clearInterval(Demo.timer); Demo.timer = null; },
   actions: {
     demoMode({ m }) { Demo.mode = m; App.render(); },
     demoQuery(_, el) { Demo.query = el.value; demoReset(); },
     demoShuffle() {
-      Demo.list = school.graded.map(s => ({ id: s.id, name: s.name, grade: Math.round(school.average(s) ?? -1) })).filter(s => s.grade >= 0).sort(() => Math.random() - .5).slice(0, 8);
+      Demo.list = (Me.sees('grades') ? myStudents().filter(s => !school.usesWords(s.classId)).map(s => ({ id: s.id, name: s.name, grade: Math.round(school.average(s) ?? -1) })) : DEMO_FLOWERS.map((name, i) => ({ id: i + 1, name, grade: 40 + (i * 23 + 11) % 60 }))).filter(s => s.grade >= 0).sort(() => Math.random() - .5).slice(0, 8);
       demoReset();
       if (Demo.list.length < 2) $('#demo-text').textContent = 'Add at least two students with grades to try this.';
     },

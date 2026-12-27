@@ -15,7 +15,7 @@ App.addPage({
     csv() {
       // The quote mark in front of = + - @ stops spreadsheets running a cell as a formula.
       const cell = v => `"${String(v ?? '').replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
-      const rows = [['ID', 'Name', 'Class', 'Average', 'Letter', 'Attendance %', 'Fees owed', 'Graduated'], ...school.ranked(school.students.all).map(s => [s.id, s.name, s.graduated ? '' : school.className(s.classId), school.usesWords(s.classId) ? gradeText(school.average(s), s.classId) : school.average(s)?.toFixed(1), school.usesWords(s.classId) ? '' : school.letter(school.average(s)),
+      const rows = [['ID', 'Name', 'Class', 'Average', 'Letter', 'Attendance %', 'Fees owed', 'Graduated'].map(t), ...school.ranked(school.students.all).map(s => [s.id, s.name, s.graduated ? '' : school.className(s.classId), school.usesWords(s.classId) ? gradeText(school.average(s), s.classId) : school.average(s)?.toFixed(1), school.usesWords(s.classId) ? '' : school.letter(school.average(s)),
         school.attendanceRate(s.id)?.toFixed(0), school.fees.all.filter(f => f.studentId === s.id).reduce((n, f) => n + f.left, 0), s.graduationYear])];
       download(`students-${today()}.csv`, '\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n'), 'text/csv');
     },

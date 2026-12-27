@@ -3,9 +3,9 @@ const feeState = f => !f.left ? 'paid' : f.due < today() ? 'overdue' : 'open';
 App.addPage({
   id: 'fees', title: 'Fees', group: 'Office',
   render() {
-    const all = school.fees.all, total = key => all.reduce((n, f) => n + f[key], 0), late = all.filter(f => feeState(f) === 'overdue').reduce((n, f) => n + f.left, 0);
+    const own = Me.is('student'), all = school.fees.all.filter(f => !own || f.studentId === Me.personId), total = key => all.reduce((n, f) => n + f[key], 0), late = all.filter(f => feeState(f) === 'overdue').reduce((n, f) => n + f.left, 0);
     const list = all.filter(f => !FeeList.show || feeState(f) === FeeList.show).sort(byDate('due'));
-    return header('Fees', 'Keeps a record of payments. It does not take money.', button(icon('plus') + 'Add fee', 'addFee')) +
+    return header('Fees', own ? 'Pay at the school office.' : 'Keeps a record of payments. It does not take money.', button(icon('plus') + 'Add fee', 'addFee')) +
       `<dl class="figures big"><div><dt>Received</dt><dd>${money(total('paid'))}</dd></div><div><dt>Still owed</dt><dd>${money(total('left'))}</dd></div><div><dt>Overdue</dt><dd>${money(late)}</dd></div></dl>
       <div class="filters">${picker('feeShow', 'Show', [['', 'All fees'], ['overdue', 'Overdue'], ['open', 'Not due yet'], ['paid', 'Paid']], FeeList.show)}</div>
       <section class="panel">${table(['Student', 'Fee', 'Due', 'Paid', 'Status', ''], list.map(f => [studentCell(school.students.find(f.studentId)), `<b>${esc(f.title)}</b>`, showDate(f.due), `${money(f.paid)} of ${money(f.amount)}`,

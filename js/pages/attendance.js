@@ -2,10 +2,10 @@ const Roll = { date: today(), classId: null };
 App.addPage({
   id: 'attendance', title: 'Attendance', group: 'School day',
   render() {
-    if (!school.classes.find(Roll.classId)) Roll.classId = school.classList[0]?.id ?? null;
+    if (!myClasses().some(c => c.id === Roll.classId)) Roll.classId = myClasses()[0]?.id ?? null;
     const list = school.inClass(Roll.classId).sort((a, b) => a.name.localeCompare(b.name)), day = school.attendance[Roll.date] || {};
     const tally = v => list.filter(s => day[s.id] === v).length;
-    if (!school.classes.size) return header('Attendance') + empty('Add a class first, in Classes and courses.');
+    if (!Roll.classId) return header('Attendance') + empty(Me.is('teacher') ? 'You have no classes yet.' : 'Add a class first, in Classes and courses.');
     return header('Attendance', `${tally('P')} here, ${tally('L')} late, ${tally('A')} away, ${list.filter(s => !day[s.id]).length} not marked`, button('Mark the rest as here', 'allHere')) +
       `<div class="filters">${picker('rollClass', 'Class', classOptions(), Roll.classId)}<label class="picker" for="roll-date"><span>Date</span><input id="roll-date" type="date" max="${today()}" value="${Roll.date}" data-change="rollDate"></label></div>
       <section class="panel">${list.length ? `<ul class="list roll">${list.map(s => `<li>${studentCell(s)}<div class="choice" role="group" aria-label="${esc(s.name)}">${[['P', 'Here'], ['L', 'Late'], ['A', 'Away']].map(([v, label]) =>

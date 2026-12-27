@@ -7,20 +7,20 @@ function wordSelect(a, s) {
 App.addPage({
   id: 'grades', title: 'Grades', group: 'Learning',
   render(id) {
-    const course = school.courses.find(Number(id)) || school.courses.find(courseOptions()[0]?.[0]);
-    if (!course) return header('Grades') + empty('Add a course first, in Classes and courses.');
+    const course = myCourses().find(c => c.id === Number(id)) || school.courses.find(courseOptions()[0]?.[0]);
+    if (!course) return header('Grades') + empty(Me.is('teacher') ? 'You have no classes yet.' : 'Add a course first, in Classes and courses.');
     this.course = course;
     const words = school.usesWords(course.classId);
     const list = school.inClass(course.classId).sort((a, b) => a.name.localeCompare(b.name));
     return header('Grades', words ? 'Choose how each child is doing. It saves by itself.' : 'Type a mark from 0 to 100. It saves by itself.', button(icon('plus') + 'Add assessment', 'addAssessment')) +
-      `<div class="filters">${picker('gradeClass', 'Class', classOptions().filter(([c]) => school.coursesOf(c).length), course.classId)}${picker('gradeCourse', 'Course', school.coursesOf(course.classId).map(c => [c.id, c.name]), course.id)}</div><section class="panel">
+      `<div class="filters">${picker('gradeClass', 'Class', classOptions().filter(([c]) => myCoursesOf(c).length), course.classId)}${picker('gradeCourse', 'Course', myCoursesOf(course.classId).map(c => [c.id, c.name]), course.id)}</div><section class="panel">
       ${!course.assessments.length ? empty('No assessments yet. Add one to start marking.') : !list.length ? empty('No students in this class yet.') : `<div class="scroll"><table class="marks"><thead><tr><th>Student</th>${course.assessments.map(a =>
         `<th><button class="link" data-act="editAssessment" data-id="${esc(a.id)}">${esc(a.name)}<small>Weight ${a.weight}</small></button></th>`).join('')}<th>Grade</th></tr></thead><tbody>
       ${list.map(s => `<tr><td>${studentCell(s)}</td>${course.assessments.map(a => words ? `<td>${wordSelect(a, s)}</td>` : `<td><input id="m-${esc(a.id)}-${s.id}" type="number" min="0" max="100" step="any" value="${school.marks[a.id]?.[s.id] ?? ''}" data-change="mark" data-a="${esc(a.id)}" data-s="${s.id}" aria-label="${esc(a.name)} mark for ${esc(s.name)}"></td>`).join('')}
         <td id="g-${s.id}"><b>${gradeText(school.courseGrade(s.id, course), course.classId)}</b></td></tr>`).join('')}</tbody></table></div>`}</section>`;
   },
   actions: {
-    gradeClass: (_, el) => location.hash = `#/grades/${school.coursesOf(+el.value)[0].id}`,
+    gradeClass: (_, el) => location.hash = `#/grades/${myCoursesOf(+el.value)[0].id}`,
     gradeCourse: (_, el) => location.hash = `#/grades/${el.value}`,
     mark({ a, s }, el) {
       try {
